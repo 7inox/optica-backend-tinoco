@@ -24,7 +24,7 @@ public class MonturaService {
         return c;
     }
     public MonturaResponse obtener(Long id) { return mapper.respuesta(entidad(id)); }
-    public List<MonturaResponse> listar() { return monturas.findAll().stream().map(mapper::respuesta).toList(); }
+    public List<MonturaResponse> listar(Long lineaId) { return monturas.listarPorLinea(lineaId).stream().map(mapper::respuesta).toList(); }
     @Transactional
     public MonturaResponse registrar(MonturaRequest r) {
         if(monturas.existsByCodigo(r.codigo())) throw new ConflictoException("Ya existe una montura con el código "+r.codigo());
@@ -43,4 +43,16 @@ public class MonturaService {
         log.info("Montura editada: id={}, código={}",p.getId(),p.getCodigo());
         return mapper.respuesta(p);
     }
+
+    public List<MonturaResponse> stockBajo(int minimo) {
+        if(minimo<1 || minimo>100) throw new SolicitudInvalidaException("El mínimo debe estar entre 1 y 100");
+        return monturas.stockBajo(minimo).stream().map(mapper::respuesta).toList();
+    }
+    @Transactional
+    public void darDeBaja(Long id) {
+        Montura p=entidad(id);
+        if(p.getStock()>0) throw new ConflictoException("No se puede dar de baja "+p.getModelo()+": aún tiene "+p.getStock()+" unidades");
+        p.setActivo(false); monturas.saveAndFlush(p);
+    }
+
 }

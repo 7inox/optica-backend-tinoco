@@ -12,7 +12,7 @@ import pe.edu.upeu.tinoco.service.MonturaService;
 public class MonturaController {
     private final MonturaService service;
     @GetMapping
-    public List<MonturaResponse> listar() { return service.listar(); }
+    public List<MonturaResponse> listar(@RequestParam(required=false) Long lineaId) { return service.listar(lineaId); }
     @GetMapping("/{id}")
     public MonturaResponse obtener(@PathVariable Long id) { return service.obtener(id); }
     @PostMapping
@@ -22,4 +22,10 @@ public class MonturaController {
     }
     @PutMapping("/{id}")
     public MonturaResponse editar(@PathVariable Long id,@Valid @RequestBody MonturaRequest r) { return service.editar(id,r); }
+
+    @GetMapping("/stock-bajo")
+    public List<MonturaResponse> stockBajo(@RequestParam(defaultValue="10") int minimo) { return service.stockBajo(minimo); }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> baja(@PathVariable Long id) { service.darDeBaja(id); return ResponseEntity.noContent().build(); }
+
 }
